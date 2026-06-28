@@ -6,5 +6,6 @@ import { LoggerService } from './user.logger';
 @Module({
   controllers: [UserController],
   providers: [UserService, LoggerService],
+  exports: [LoggerService],
 })
 export class UserModule {}

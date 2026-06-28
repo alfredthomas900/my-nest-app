@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { LoggerService } from './user.logger';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 /** Define the interface for User (id, name, email) */
-interface User {
+export interface User {
   id: number;
   name: string;
   email: string;
@@ -12,7 +12,7 @@ interface User {
 
 @Injectable()
 export class UserService {
-  constructor(private readonly loggerService: LoggerService) {}
+  constructor(private readonly loggerService: LoggerService) { }
   private users: User[] = [];
 
   findAllUsers(name: string = '') {
@@ -34,14 +34,21 @@ export class UserService {
       `UserService : findUserById :: START - find the user with the id : ${id}`,
     );
 
-    const result = this.users.find((user) => user.id === id) ?? null;
+    const user = this.users.find((user) => user.id === id);
+
+    if (!user) {
+      this.loggerService.log(
+        `UserService : findUserById :: END - user with the id : ${id} not found`,
+      );
+      throw new NotFoundException(`User with the id : ${id} not found`);
+    }
 
     this.loggerService.log(
       `UserService : findUserById :: END - found the user with the id : ${id}`,
-      result,
+      user,
     );
 
-    return result;
+    return user;
   }
 
   createUser(dto: CreateUserDto) {
